@@ -1,59 +1,115 @@
-# TiendaSimple — TP2 Integrador (Tecnologías Web, UNL)
+# TiendaSimple — TP2 Integrador
+## Tecnologías Web — UNL
 
-Continuación del TP1 aprobado. El catálogo muestra los seis productos desde una API Node.js/Express; el frontend está hecho con React, Vite y React Router.
+Continuación del TP1 aprobado. TiendaSimple es una aplicación web con frontend React/Vite y backend Node.js/Express. El frontend obtiene los seis productos mediante una petición HTTP a la API propia.
+
+## Enlaces públicos
+
+- **Frontend (Netlify):** https://tiendasimple-34qv.netlify.app/
+- **Backend — API de productos (Render):** https://tiendasimple-api-galliussi.onrender.com/api/productos
+- **Repositorio GitHub:** https://github.com/disenograficogalliussi-lgtm/TiendaSimple
+- **Tablero Kanban público:** https://github.com/users/disenograficogalliussi-lgtm/projects/1
+
+## Tecnologías utilizadas
+
+- Frontend: React, Vite y React Router.
+- Backend: Node.js, Express y CORS.
+- Contenedores: Docker.
+- Control de versiones: Git y GitHub.
+- Integración continua: GitHub Actions.
+- Despliegue: Netlify y Render.
+- Gestión de tareas: GitHub Projects (Kanban).
 
 ## Ejecución local
 
-Abrí dos terminales, una por carpeta. En Windows PowerShell podés usar `npm.cmd` en lugar de `npm` si está bloqueada la ejecución de `npm.ps1`.
+Se requieren Node.js y npm.
 
-**Terminal 1 — backend:**
+### Backend
 
 ```powershell
 cd backend
-npm.cmd install
-npm.cmd run dev
+npm install
+npm run dev
 ```
 
-Probá `http://localhost:3000/api/productos`: debe devolver un arreglo JSON de 6 productos.
+Endpoint local: http://localhost:3000/api/productos
 
-**Terminal 2 — frontend:**
+Devuelve un arreglo JSON con seis productos.
+
+### Frontend
+
+En otra terminal:
 
 ```powershell
 cd frontend
-npm.cmd install
-npm.cmd run dev
+npm install
+npm run dev
 ```
 
-Entrá a `http://localhost:5173`. El detalle usa los productos recuperados por el frontend; no hay una copia hardcodeada del catálogo.
+Abrir http://localhost:5173
 
-## Docker (backend)
+El frontend consulta la API mediante `fetch`. Para utilizar otro backend, configurar la variable `VITE_API_URL` con su URL base, sin `/api/productos`.
 
-En la raíz del repositorio:
+## Docker
+
+Desde la raíz del repositorio:
 
 ```powershell
 docker build -t tiendasimple-backend ./backend
 docker run --rm -p 3000:3000 tiendasimple-backend
 ```
 
+La API queda disponible en http://localhost:3000/api/productos
+
+## Organización del repositorio
+
+- `frontend/`: aplicación React.
+- `backend/`: API Express y Dockerfile.
+- `.github/workflows/docker-build.yml`: workflow de GitHub Actions.
+- `KANBAN-TAREAS.md`: planificación de tareas.
+- `README.md`: documentación y enlaces públicos.
+
+## Git y GitHub Actions
+
+El backend se desarrolló en la rama `feature/backend-productos` y se integró en `main` mediante Pull Request.
+
+El workflow de GitHub Actions construye la imagen Docker del backend cuando se realiza un push a `main`.
+
 ## Publicación
 
-Frontend: Netlify, con **base directory** `frontend`, **build command** `npm run build`, **publish directory** `dist`; configurar variable de entorno `VITE_API_URL` con la URL HTTPS del backend sin `/api/productos`. Configurar una regla de redirección SPA para poder recargar `/producto/1`.
+### Frontend — Netlify
 
-Backend: Render (web service, Docker), con **root directory** `backend` y Dockerfile en ese directorio. Configurar `FRONTEND_ORIGIN` con la URL pública HTTPS del frontend, sin barra final. El servicio escucha en `PORT` (o 3000 localmente).
+- Directorio base: `frontend`
+- Comando de compilación: `npm run build`
+- Directorio de publicación: `dist`
+- Variable `VITE_API_URL`: `https://tiendasimple-api-galliussi.onrender.com`
 
-Ambos servicios deben conectarse al **mismo repositorio** y tener redespliegue automático en pushes a `main`.
+La aplicación incluye una regla de redirección para que React Router funcione al recargar las páginas de detalle.
 
-## Evidencia que pide la cátedra (completar con enlaces reales)
+### Backend — Render
 
-- Frontend público: PENDIENTE
-- Endpoint del backend (`/api/productos`): PENDIENTE
-- Repositorio GitHub: PENDIENTE
-- Tablero Kanban público: PENDIENTE
+- Servicio web construido con Docker.
+- Directorio del backend: `backend`.
+- Endpoint publicado: `/api/productos`.
+- El servidor utiliza la variable de entorno `PORT` proporcionada por el entorno.
 
-Git: crear rama `feature/backend-productos`, hacer commits del backend y los cambios del frontend, y realizar un **merge real** a `main` (idealmente mediante Pull Request). El workflow `.github/workflows/docker-build.yml` construye la imagen Docker en cada push a `main`. Verificar la ejecución en la pestaña Actions.
+## Gestión ágil — Kanban
 
-Kanban: usar al menos cinco tareas y tres estados: Pendiente, En progreso, Finalizada. El tablero tiene que ser público y estar accesible mediante su enlace.
+El tablero público de GitHub Projects contiene nueve tareas organizadas en los estados `Todo`, `In Progress` y `Done`.
+
+Enlace: https://github.com/users/disenograficogalliussi-lgtm/projects/1
+
+## Pruebas realizadas
+
+- Se verificó el funcionamiento local del backend.
+- Se construyó y ejecutó el contenedor Docker.
+- Se comprobó la respuesta JSON con seis productos.
+- Se verificó el frontend publicado en Netlify.
+- Se comprobó la navegación del catálogo y el detalle de los productos.
+- Se verificó una ejecución exitosa de GitHub Actions.
 
 ## Entrega
 
-Cuando los despliegues y las evidencias sean reales, reemplazar todos los `PENDIENTE` de este README. Comprimir frontend, backend, `.github`, `.gitignore` y README como `TP2-Galliussi.zip`, sin dependencias ni `dist`.
+Archivo: `TP2-Galliussi.zip`.
+
+El ZIP contiene el código fuente, el Dockerfile, la configuración de GitHub Actions, la documentación y los enlaces públicos. No incluye `node_modules`, `dist` ni el historial `.git`.
