@@ -1,10 +1,12 @@
 import { Link, useParams } from 'react-router-dom';
-import { formatearPrecio, productos } from '../data/productos';
+import { formatearPrecio } from '../data/productos';
 
-export default function DetalleProducto() {
-  const { id } = useParams(); // Los parámetros de URL llegan como texto.
+export default function DetalleProducto({ productos, cargando, error }) {
+  const { id } = useParams();
   const producto = productos.find((item) => item.id === Number(id));
 
+  if (cargando) return <section className="estado-vacio"><p role="status">Cargando producto…</p></section>;
+  if (error) return <section className="estado-vacio"><h1>No se pudo cargar el producto</h1><p role="alert">{error}</p><Link className="boton" to="/">Volver al catálogo</Link></section>;
   if (!producto) return <section className="estado-vacio"><h1>Producto no encontrado</h1><p>No encontramos ese artículo en el catálogo.</p><Link className="boton" to="/">Volver al catálogo</Link></section>;
 
   return (
