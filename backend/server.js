@@ -16,3 +16,5 @@ app.get('/api/productos', (_req, res) => {
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`API de TiendaSimple en el puerto ${PORT}`);
 });
+
+// TP2: verificacion de despliegue automatico
