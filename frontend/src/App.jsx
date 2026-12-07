@@ -1,8 +1,34 @@
+import { useEffect, useState } from 'react';
 import { Link, Route, Routes } from 'react-router-dom';
 import Catalogo from './pages/Catalogo';
 import DetalleProducto from './pages/DetalleProducto';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
 export default function App() {
+  const [productos, setProductos] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function cargarProductos() {
+      try {
+        const respuesta = await fetch(`${API_URL}/api/productos`, { signal: controller.signal });
+        if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+        const datos = await respuesta.json();
+        if (!Array.isArray(datos)) throw new Error('Respuesta inválida');
+        setProductos(datos);
+      } catch (err) {
+        if (err.name !== 'AbortError') setError('No se pudo cargar el catálogo. Comprobá que el servidor esté funcionando.');
+      } finally {
+        if (!controller.signal.aborted) setCargando(false);
+      }
+    }
+    cargarProductos();
+    return () => controller.abort();
+  }, []);
+
   return (
     <div className="app">
       <div className="barra-superior">CATÁLOGO ONLINE · ARTÍCULOS DE FERRETERÍA</div>
@@ -17,8 +43,8 @@ export default function App() {
       </header>
       <main className="contenedor contenido-principal">
         <Routes>
-          <Route path="/" element={<Catalogo />} />
-          <Route path="/producto/:id" element={<DetalleProducto />} />
+          <Route path="/" element={<Catalogo productos={productos} cargando={cargando} error={error} />} />
+          <Route path="/producto/:id" element={<DetalleProducto productos={productos} cargando={cargando} error={error} />} />
           <Route path="*" element={<section className="estado-vacio"><h1>Página no encontrada</h1><p>La dirección que ingresaste no existe.</p><Link className="boton" to="/">Ver productos</Link></section>} />
         </Routes>
       </main>
